@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FLAMES Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+    --bg1: #ff416c;
+    --bg2: #ff4b2b;
+    --card-bg: rgba(255,255,255,0.18);
+    --text: #fff;
+}
+
+body.light {
+    --bg1: #667eea;
+    --bg2: #764ba2;
+    --card-bg: rgba(255,255,255,0.85);
+    --text: #222;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: "Segoe UI", sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2));
+    transition: 0.5s;
+}
+
+.box {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    padding: 30px;
+    width: 330px;
+    border-radius: 18px;
+    text-align: center;
+    color: var(--text);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+}
+
+button {
+    margin-top: 15px;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #ff416c, #ff4b2b);
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+button:hover {
+    transform: scale(1.07);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+}
+
+input:hover, input:focus {
+    transform: scale(1.02);
+    transition: transform 0.2s;
+}
+
+.result {
+    margin-top: 20px;
+    font-size: 22px;
+    font-weight: bold;
+    animation: pop 0.6s ease;
+    padding: 15px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+}
+
+.sound-toggle {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: #fff;
+    color: #000;
+    border-radius: 50%;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-size: 16px;
+    border: none;
+    transition: transform 0.2s;
+}
+
+.sound-toggle:hover {
+    transform: scale(1.1);
+}
+
+@media (max-width: 480px) {
+    .box {
+        width: 90%;
+        padding: 20px;
+    }
+    
+    h2 {
+        font-size: 20px;
+    }
+    
+    input {
+        font-size: 12px;
+        padding: 10px;
+    }
+    
+    button {
+        padding: 10px 20px;
+        font-size: 13px;
+    }
+    
+    .result {
+        font-size: 18px;
+    }
+}
+
+@keyframes pop {
+    0% { transform: scale(0.6); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.toggle {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: #fff;
+    color: #000;
+    border-radius: 50%;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-size: 16px;
+}
+</style>
+</head>
+
+<body>
+
+<button class="sound-toggle" id="soundToggle" aria-label="Toggle sound" onclick="toggleSound()">🔊</button>
+<div class="toggle" onclick="toggleMode()" aria-label="Toggle light mode">🌙</div>
+
+<div class="box">
+    <h2>💖 FLAMES Game 💖</h2>
+    <input type="text" id="name1" placeholder="Your Name" aria-label="Enter your name">
+    <input type="text" id="name2" placeholder="Crush Name" aria-label="Enter crush name">
+    <button onclick="playFlames()" aria-label="Check FLAMES result">Check</button>
+    <button onclick="resetGame()" aria-label="Reset the game">Reset</button>
+    <div class="result" id="result"></div>
+</div>
+
+<!-- Sounds -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="resultSound" src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3"></audio>
+
+<script>
+let soundEnabled = true;
+
+function toggleMode() {
+    document.body.classList.toggle("light");
+}
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    const btn = document.getElementById("soundToggle");
+    btn.innerText = soundEnabled ? "🔊" : "🔇";
+}
+
+function playSound(soundId) {
+    if (soundEnabled) {
+        document.getElementById(soundId).play();
+    }
+}
+
+function validateInput(name) {
+    return /^[a-zA-Z\s]*$/.test(name);
+}
+
+function resetGame() {
+    document.getElementById("name1").value = "";
+    document.getElementById("name2").value = "";
+    document.getElementById("result").innerText = "";
+    document.getElementById("name1").focus();
+}
+
+function playFlames() {
+    playSound("clickSound");
+
+    let a = name1.value.toLowerCase().replace(/\s/g, "");
+    let b = name2.value.toLowerCase().replace(/\s/g, "");
+
+    if (!a || !b) {
+        result.innerText = "⚠️ Enter both names!";
+        return;
+    }
+    
+    if (!validateInput(name1.value) || !validateInput(name2.value)) {
+        result.innerText = "⚠️ Names can only contain letters and spaces!";
+        return;
+    }
+
+    let arr1 = a.split("");
+    let arr2 = b.split("");
+
+    for (let i = 0; i < arr1.length; i++) {
+        let index = arr2.indexOf(arr1[i]);
+        if (index !== -1) {
+            arr2.splice(index, 1);
+            arr1[i] = "";
+        }
+    }
+
+    let count = arr1.join("").length + arr2.length;
+
+    let flames = [
+        "👫 Friends",
+        "❤️ Love",
+        "🥰 Affection",
+        "💍 Marriage",
+        "😡 Enemy",
+        "👨‍👩‍👧 Siblings"
+    ];
+
+    let res = flames[count % 6 - 1];
+    if (count % 6 === 0) res = flames[5];
+
+    result.innerText = "Result: " + res;
+    playSound("resultSound");
+    confetti();
+}
+
+/* Confetti Effect */
+function confetti() {
+    for (let i = 0; i < 25; i++) {
+        let div = document.createElement("div");
+        div.style.position = "fixed";
+        div.style.width = "8px";
+        div.style.height = "8px";
+        div.style.background = `hsl(${Math.random()*360},100%,50%)`;
+        div.style.left = Math.random()*100 + "vw";
+        div.style.top = "-10px";
+        div.style.borderRadius = "50%";
+        document.body.appendChild(div);
+
+        let fall = div.animate([
+            { transform: "translateY(0)" },
+            { transform: "translateY(100vh)" }
+        ], { duration: 1500 + Math.random()*1000 });
+
+        fall.onfinish = () => div.remove();
+    }
+}
+</script>
+
+</body>
+</html>
